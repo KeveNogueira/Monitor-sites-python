@@ -1,6 +1,7 @@
 from datetime import datetime
 import requests
 import time
+from banco import conectar_e_Criar_table, inserir_log   
 
 sites = [
     "https://www.google.com",
@@ -25,15 +26,31 @@ def verificar_sites(url):
         else:
             status_texto =  "Outros"
 
-        return f"{url}: | Status: {codigo} ({status_texto}) | Tempo: {tempo_ms} ms"
+        return codigo, status_texto, tempo_ms
 
     except requests.exceptions.RequestException :
-        return f"{url}: | ERRO: Falha na conexao"
+        return None, "Falha na requisição", None
+    
+conn = conectar_e_Criar_table()
 
-with open("log_monitor.txt", "a", encoding = "utf-8") as arquivo:
+try:
+  with open("log_monitor.txt", "a", encoding = "utf-8") as arquivo:
     for site in sites:
         agora= datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        linha = f"{agora} - {verificar_sites(site)}\n"
-        print(linha)
-        arquivo.write(linha)
+        codigo, status_texto, tempo_ms = verificar_sites(site)
+
+        #1. Salvarno banco sqlite
+        inserir_log(conn, site, codigo, status_texto, tempo_ms, data_hora= agora)
+
+        #2. Formata para o terminal e para o arquivo .txt
+        if codigo is not None:
+            linha = f"{agora} - {site}: | Status: {codigo} ({status_texto}) | Tempo: {tempo_ms} ms\n"
+        else:
+            linha = f"{agora} - {site}: | ERRO: { status_texto}\n"
+
         
+        print(linha.strip())
+        arquivo.write(linha)
+
+finally:
+    conn.close()

@@ -1,4 +1,12 @@
-__pycache__/
-*.pyc
-log_monitor.txt
-app.py
+#ignora td por padrao
+*
+
+#mantem pastas para o git conseguir olhar dentro delas
+!*/
+
+#Permite apenas os arquivos com extensao do projeto
+!.gitignore
+!banco.py
+!consulta.py
+!monitor.py
+!README.md
